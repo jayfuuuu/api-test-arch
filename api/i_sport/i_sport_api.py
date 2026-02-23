@@ -1,7 +1,7 @@
 from urllib.parse import urljoin
 
 from api.base_api import BaseAPI
-from api.env.config import ISportConfig
+from api.config import ISportConfig
 
 
 class ISportAPI(BaseAPI):
@@ -11,6 +11,13 @@ class ISportAPI(BaseAPI):
     """
     BASE_URL = urljoin(ISportConfig.BASE_URL, "Api/Rest/V1/Activity.svc/")
     ACTIVITY_LIST = "GetActivityList"
+
+    def __init__(self):
+        super().__init__()
+        self.headers = {
+            'Accept': 'application/json',
+            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+        }
 
     def get_activity_list(
             self, county: str, activity_kind: str, activity_date_begin: str, activity_date_end: str,
@@ -40,5 +47,5 @@ class ISportAPI(BaseAPI):
             'page_size': page_size,
             'page_no': page_no
         }
-        response = self.send_request(url=url, method="GET", params=params)
+        response = self.send_request_for_json(url=url, method="GET", params=params, headers=self.headers)
         return response
