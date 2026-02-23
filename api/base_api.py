@@ -1,17 +1,45 @@
+from http import HTTPStatus
 import json
 import textwrap
+import time
 import requests
 from datetime import datetime
 
 
 class BaseAPI:
-    def __init__(self, waiting_time: int = 5):
+    def __init__(self, waiting_time: int = 5, retries: int = 3, retry_delay: float = 1.0):
         self.waiting_time = waiting_time
+        self.retries = retries
+        self.retry_delay = retry_delay
 
     def send_request(self, url: str, method: str, **kwargs):
         response = requests.Session().request(url=url, method=method, **kwargs)
-        # self.debug_print(response)
+        self.debug_print(response)
         return response
+
+    def send_request_for_json(self, url: str, method: str, **kwargs) -> dict:
+        """Send request and return parsed JSON, with retry on decode failure.
+
+        If the response is 200 but body is not valid JSON, it will retry
+        up to self.retries times before raising the error.
+
+        Returns:
+            dict: Parsed JSON response.
+
+        Raises:
+            requests.exceptions.JSONDecodeError: If all retries fail to get valid JSON.
+        """
+        for attempt in range(1, self.retries + 1):
+            response = self.send_request(url=url, method=method, **kwargs)
+            try:
+                return response.json()
+            except requests.exceptions.JSONDecodeError:
+                if attempt < self.retries and response.status_code == HTTPStatus.OK:
+                    print(f"⚠️ Attempt {attempt}/{self.retries}: Response is not valid JSON (status={response.status_code}), retrying in {self.retry_delay}s...")
+                    time.sleep(self.retry_delay)
+                else:
+                    print(f"❌ All {self.retries} attempts failed. Last response (status={response.status_code}): {response.text[:HTTPStatus.OK]}")
+                    raise
 
     @staticmethod
     def debug_print(response: requests.Response):
