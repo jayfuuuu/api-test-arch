@@ -4,19 +4,21 @@ from api.base_api import BaseAPI
 from api.config import ISportConfig
 
 
+class ApiPath:
+    ACTIVITY_LIST = "GetActivityList"
+
+
 class ISportAPI(BaseAPI):
     """i運動資訊平台 API
 
     Document: https://isports.sa.gov.tw/Api/Rest/v1/openData.html#/Activity.svc/activityList
     """
     BASE_URL = urljoin(ISportConfig.BASE_URL, "Api/Rest/V1/Activity.svc/")
-    ACTIVITY_LIST = "GetActivityList"
 
     def __init__(self):
         super().__init__()
         self.headers = {
-            'Accept': 'application/json',
-            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+            'Accept': 'application/json'
         }
 
     def get_activity_list(
@@ -37,7 +39,7 @@ class ISportAPI(BaseAPI):
         Returns:
             dict: 平台刊登之體育活動清單
         """
-        url = urljoin(self.BASE_URL, self.ACTIVITY_LIST)
+        url = urljoin(self.BASE_URL, ApiPath.ACTIVITY_LIST)
         params = {
             'county': county,
             'activity_kind': activity_kind,
