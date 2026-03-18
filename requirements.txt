@@ -2,3 +2,5 @@ requests
 pytest
 python-dateutil
 pymysql
+allure-pytest
+pytest-instafail
